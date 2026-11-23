@@ -1,0 +1,8 @@
+{
+  "id": "hello-app",
+  "name": "Hello App",
+  "version": "1.2.3",
+  "wasmCid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+  "paymentAddress": "0x000000000000000000000000000000000000dEaD",
+  "priceWei": "10000000000000000"
+}
