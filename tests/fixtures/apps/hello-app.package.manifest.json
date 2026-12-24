@@ -1,0 +1,13 @@
+{
+  "name": "Hello App",
+  "shortName": "Hello",
+  "fullName": "Hello App — Extended Edition",
+  "description": "A sample app package manifest for jeff (folder-based installs).",
+  "capsules": [
+    { "cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi", "kind": "thumbnail", "width": 231, "height": 87 },
+    { "cid": "bafybeidd5gytvxyzl4t2kputlq27xvh3wqm4t4q5u5nggpge7cfkp2ncmm", "kind": "header", "width": 460, "height": 215 },
+    { "cid": "bafkreibnbounu56kdyg4vezs47l7nhb6ufd7jwffmkmtlbwd37ev4xiqmi", "kind": "cover", "width": 600, "height": 900 }
+  ],
+  "packageCid": "bafybeidd5gytvxyzl4t2kputlq27xvh3wqm4t4q5u5nggpge7cfkp2ncmm",
+  "packageSha256": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"
+}
