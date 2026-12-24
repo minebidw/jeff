@@ -10,6 +10,50 @@ describe("store", () => {
     expect(store.get().apps).toEqual([{ id: "demo", sizeBytes: 1 }]);
   });
 
+  it("records download progress per app without touching other entries", () => {
+    const store = createStore(initialState());
+    expect(store.get().downloads).toEqual({});
+
+    store.setDownload({
+      appId: "demo",
+      packageCid: "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+      inventory: {
+        rootCid: "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+        entries: [],
+        totalBytes: 0,
+        fileCount: 0,
+        directoryCount: 0,
+      },
+      totalBytes: 100,
+      persistedBytes: 25,
+      fileCount: 2,
+      completedFileCount: 0,
+      files: [],
+    });
+
+    expect(store.get().downloads.demo?.persistedBytes).toBe(25);
+
+    store.setDownload({
+      appId: "other",
+      packageCid: "bafkreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti",
+      inventory: {
+        rootCid: "bafkreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti",
+        entries: [],
+        totalBytes: 0,
+        fileCount: 0,
+        directoryCount: 0,
+      },
+      totalBytes: 5,
+      persistedBytes: 5,
+      fileCount: 1,
+      completedFileCount: 1,
+      files: [],
+    });
+
+    expect(store.get().downloads.demo?.persistedBytes).toBe(25);
+    expect(store.get().downloads.other?.completedFileCount).toBe(1);
+  });
+
   it("notifies subscribers and stops after unsubscribe", () => {
     const store = createStore(initialState());
     const seen: number[] = [];

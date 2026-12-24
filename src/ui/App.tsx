@@ -2,6 +2,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { commands } from "../shared/ipc";
 import { listInstalledApps } from "../lifecycle";
 import { AppCard, type AppCardHandlers } from "./components/AppCard";
+import { DownloadProgressBar } from "./components/DownloadProgressBar";
 import { createStore, initialState, type AppState } from "./state";
 import "./App.css";
 
@@ -66,6 +67,12 @@ function App() {
         backend {state.backendOnline ? "online" : "offline"} · {state.apps.length} app(s)
         installed
       </p>
+
+      <section className="downloads">
+        {Object.values(state.downloads).map((snapshot) => (
+          <DownloadProgressBar key={snapshot.appId} snapshot={snapshot} />
+        ))}
+      </section>
 
       <section className="app-grid">
         {state.apps.map((app) => (
