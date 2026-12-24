@@ -10,6 +10,9 @@ pub enum Error {
     Wasm(wasmtime::Error),
     Base64(String),
     InvalidAppId(String),
+    InvalidPath(String),
+    InvalidDownload(String),
+    DownloadConflict(String),
     NotFound(String),
     BadModule(String),
 }
@@ -25,6 +28,14 @@ impl fmt::Display for Error {
                 f,
                 "invalid app id {id:?}: must be 1-64 ASCII alphanumerics, '-' or '_'"
             ),
+            Error::InvalidPath(path) => {
+                write!(
+                    f,
+                    "invalid path {path:?}: unsafe as an app-relative entry path"
+                )
+            }
+            Error::InvalidDownload(msg) => write!(f, "invalid package download: {msg}"),
+            Error::DownloadConflict(msg) => write!(f, "package download conflict: {msg}"),
             Error::NotFound(path) => write!(f, "not found: {path}"),
             Error::BadModule(msg) => write!(f, "rejected wasm module: {msg}"),
         }
@@ -58,6 +69,14 @@ impl From<tauri::Error> for Error {
 impl From<wasmtime::Error> for Error {
     fn from(e: wasmtime::Error) -> Self {
         Error::Wasm(e)
+    }
+}
+
+/// Journal/IPC payloads are deserialized defensively; malformed JSON is an
+/// expected, recoverable outcome and maps onto the shared error type.
+impl From<serde_json::Error> for Error {
+    fn from(e: serde_json::Error) -> Self {
+        Error::InvalidDownload(format!("malformed package journal payload: {e}"))
     }
 }
 

@@ -34,7 +34,10 @@ pub fn spawn(engine: &wasmtime::Engine, bytes: &[u8]) -> Result<RunningApp> {
 /// Only a `() -> ()` `_start` is accepted; anything else is rejected so a
 /// module can never surprise the host with an unexpected signature.
 pub fn start(app: &mut RunningApp) -> Result<String> {
-    match app.instance.get_typed_func::<(), ()>(&mut app.store, "_start") {
+    match app
+        .instance
+        .get_typed_func::<(), ()>(&mut app.store, "_start")
+    {
         Ok(start_fn) => start_fn.call(&mut app.store, ())?,
         Err(_) => {
             return Err(Error::BadModule(

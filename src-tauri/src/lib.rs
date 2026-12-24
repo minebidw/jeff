@@ -25,10 +25,17 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             bridge::commands::ping,
             bridge::commands::install_app,
+            bridge::commands::install_package,
             bridge::commands::list_apps,
             bridge::commands::start_app,
             bridge::commands::stop_app,
             bridge::commands::uninstall_app,
+            bridge::commands::begin_package_download,
+            bridge::commands::read_package_download,
+            bridge::commands::list_package_downloads,
+            bridge::commands::append_package_chunk,
+            bridge::commands::complete_package_file,
+            bridge::commands::discard_package_download,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

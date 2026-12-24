@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { commands } from "../../../src/shared/ipc";
+import type { PackageDownloadSnapshot, PackageInventory } from "../../../src/shared/downloads";
 import { createMockInvoke } from "../../mocks/tauri";
 
 const VALID_CID = "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi";
 const FILE_CID = "bafkreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti";
 
-function inventory() {
+function inventory(): PackageInventory {
   return {
     rootCid: VALID_CID,
     entries: [
@@ -18,7 +19,7 @@ function inventory() {
   };
 }
 
-function snapshot() {
+function snapshot(): PackageDownloadSnapshot {
   return {
     appId: "demo",
     packageCid: VALID_CID,

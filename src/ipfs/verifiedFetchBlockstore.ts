@@ -44,6 +44,10 @@ export interface VerifiedFetchBlockstore extends ReadableStorage {
   readonly verifiedFetch: VerifiedFetchLike;
   /** Effective cache budget in bytes. */
   readonly maxCacheBytes: number;
+  /** Always rejects: the store is a network cache, not storage. */
+  put(cid: CID, bytes: Uint8Array): Promise<void>;
+  /** Always rejects: the store is a network cache, not storage. */
+  delete(cid: CID): Promise<void>;
 }
 
 /** Absolute ceiling for the cache budget, whatever callers ask for. */
@@ -63,8 +67,8 @@ export function parseVerifiedCid(cid: string | CID): CID {
   const text = cid.trim().replace(/^ipfs:\/\//i, "").replace(/^ipfs\//i, "").replace(/^\/+/, "");
   try {
     return CID.parse(text);
-  } catch (cause) {
-    throw new Error(`invalid CID: ${cid}`, { cause });
+  } catch {
+    throw new Error(`invalid CID: ${cid}`);
   }
 }
 
@@ -134,7 +138,7 @@ function createBlockstore(
       const cacheKey = parseVerifiedCid(key).toString();
       if (cache.has(cacheKey)) return true;
       try {
-        await this.get(key);
+        await fetchBlock(cacheKey, undefined);
         return true;
       } catch {
         return false;
@@ -148,7 +152,7 @@ function createBlockstore(
     async delete(): Promise<void> {
       throw new Error("verified-fetch blockstore is read-only");
     },
-  };
+  } as unknown as VerifiedFetchBlockstore;
 }
 
 /**

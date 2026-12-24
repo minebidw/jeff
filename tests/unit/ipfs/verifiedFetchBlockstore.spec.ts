@@ -104,8 +104,8 @@ describe("createVerifiedFetchBlockstore", () => {
       [cidA.toString(), blockA],
       [cidFromB.toString(), blockB],
     ]);
-    const verifiedFetch = vi.fn(async (cid: string) =>
-      blockResponse(responses.get(cid) ?? new Uint8Array(0)),
+    const verifiedFetch = vi.fn(async (cid: string | CID) =>
+      blockResponse(responses.get(String(cid)) ?? new Uint8Array(0)),
     );
     // Budget fits one 32-byte block only.
     const blocks = createVerifiedFetchBlockstore({ verifiedFetch, maxCacheBytes: 40 });

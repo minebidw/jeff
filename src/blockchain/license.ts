@@ -117,6 +117,13 @@ export function isLicenseRegistryInfo(value: unknown): value is LicenseRegistryI
     if (v.validTypeIds !== undefined) return false;
     return typeof v.manifestCid === "string" && validateCid(v.manifestCid);
   }
+  if (v.kind === "typed") {
+    if (v.manifestCid !== undefined) return false;
+    if (!Array.isArray(v.validTypeIds)) return false;
+    return v.validTypeIds.every((id) => typeof id === "string" && isValidTypeId(id));
+  }
+  return false;
+}
 
 /**
  * Read-side surface jeff needs from a license registry contract. Concrete
@@ -202,10 +209,3 @@ export const ERC721_APP_REGISTRY_ABI = [
   "function isTypeValid(uint256 typeId) view returns (bool)",
 ] as const;
 
-  if (v.kind === "typed") {
-    if (v.manifestCid !== undefined) return false;
-    if (!Array.isArray(v.validTypeIds)) return false;
-    return v.validTypeIds.every((id) => typeof id === "string" && isValidTypeId(id));
-  }
-  return false;
-}
