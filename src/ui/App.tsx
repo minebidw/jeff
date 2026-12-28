@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { commands } from "../shared/ipc";
 import { listInstalledApps } from "../lifecycle";
-import { AppCard, type AppCardHandlers } from "./components/AppCard";
-import { DownloadProgressBar } from "./components/DownloadProgressBar";
-import { createStore, initialState, type AppState } from "./state";
+import { Sidebar } from "./components/Sidebar";
+import { StatusBar } from "./components/StatusBar";
+import { createStore, initialState } from "./state";
 import "./App.css";
 
 /** Single app-wide store instance (also used by tests via `createStore`). */
@@ -11,6 +11,7 @@ const appStore = createStore(initialState());
 
 function App() {
   const state = useSyncExternalStore(appStore.subscribe, appStore.get);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -23,75 +24,47 @@ function App() {
     }
   }, []);
 
-  useMemo(() => void refresh(), [refresh]);
+  // Kick off the initial backend poll from an effect (never during render).
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
-  const handlers: AppCardHandlers = useMemo(
-    () => ({
-      onStart: async (id) => {
-        try {
-          appStore.setPhase(id, "running");
-          const result = await commands.startApp(id);
-          appStore.appendLog(`${id}: ${result}`);
-        } catch (error) {
-          appStore.setPhase(id, "failed", String(error));
-          appStore.appendLog(`${id} failed to start: ${String(error)}`);
-        }
-      },
-      onStop: async (id) => {
-        try {
-          await commands.stopApp(id);
-          appStore.setPhase(id, "installed");
-          appStore.appendLog(`${id} stopped`);
-        } catch (error) {
-          appStore.appendLog(`${id} failed to stop: ${String(error)}`);
-        }
-      },
-      onUninstall: async (id) => {
-        try {
-          await commands.uninstallApp(id);
-          appStore.setPhase(id, "idle");
-          await refresh();
-          appStore.appendLog(`${id} uninstalled`);
-        } catch (error) {
-          appStore.appendLog(`${id} failed to uninstall: ${String(error)}`);
-        }
-      },
-    }),
-    [refresh],
+  return (
+    <div className="app-shell">
+      <div className="app-body">
+        <Sidebar
+          apps={state.apps}
+          phases={state.phases}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
+
+        {/*
+          Reserved main pane: cleared for the selected app's view, with only a
+          placeholder when nothing is selected (default contents are on the
+          roadmap, pending implementation). The previous sections live in
+          `components/` (AppGrid, ActivityLog, DownloadSection) and the
+          Start/Stop/Uninstall orchestration in `appHandlers.ts`, ready to be
+          wired back in.
+        */}
+        <main className="container" data-selected={selectedId ?? undefined}>
+          {selectedId === null && (
+            <p className="container-placeholder">
+              Nothing selected — the default contents are on the roadmap, pending
+              implementation.
+            </p>
+          )}
+        </main>
+      </div>
+
+      <StatusBar
+        backendOnline={state.backendOnline}
+        appCount={state.apps.length}
+        onRefresh={() => void refresh()}
+      />
+    </div>
   );
-
-  const renderState = (state: AppState) => (
-    <main className="container">
-      <h1>jeff — WASM app store</h1>
-      <p className={`backend-status ${state.backendOnline ? "online" : "offline"}`}>
-        backend {state.backendOnline ? "online" : "offline"} · {state.apps.length} app(s)
-        installed
-      </p>
-
-      <section className="downloads">
-        {Object.values(state.downloads).map((snapshot) => (
-          <DownloadProgressBar key={snapshot.appId} snapshot={snapshot} />
-        ))}
-      </section>
-
-      <section className="app-grid">
-        {state.apps.map((app) => (
-          <AppCard key={app.id} app={app} handlers={handlers} />
-        ))}
-      </section>
-
-      <section className="log">
-        <h2>Activity</h2>
-        <pre>{state.log.join("\n")}</pre>
-      </section>
-
-      <button className="refresh-btn" onClick={() => void refresh()}>
-        Refresh
-      </button>
-    </main>
-  );
-
-  return renderState(state);
 }
 
 export default App;
+

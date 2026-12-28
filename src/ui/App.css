@@ -5,10 +5,150 @@
   color: rgba(235, 238, 245, 0.9);
 }
 
+/* --- Shell: sidebar + main pane + status bar --- */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 0.75rem;
+  border-right: 1px solid #2c3140;
+  background: #1a1e27;
+  min-height: 0;
+}
+
+.sidebar-title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(235, 238, 245, 0.55);
+}
+
+.sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.sidebar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sidebar-item:hover {
+  background: #232836;
+}
+
+.sidebar-item.selected {
+  background: #262b38;
+  border-color: #2c3140;
+}
+
+.sidebar-item-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sidebar-item-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: rgba(235, 238, 245, 0.55);
+}
+
+.sidebar-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgba(235, 238, 245, 0.4);
+}
+
+.sidebar-phase::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #6b7280; /* idle */
+}
+
+.sidebar-phase[data-phase="installed"]::before {
+  background: #7ad48a;
+}
+
+.sidebar-phase[data-phase="running"]::before {
+  background: #5cc8d8;
+}
+
+.sidebar-phase[data-phase="failed"]::before {
+  background: #e5726f;
+}
+
+.sidebar-phase[data-phase="paying"]::before,
+.sidebar-phase[data-phase="downloading"]::before,
+.sidebar-phase[data-phase="verifying"]::before,
+.sidebar-phase[data-phase="installing"]::before {
+  background: #e0b15c;
+}
+
 .container {
-  max-width: 860px;
-  margin: 0 auto;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.container-placeholder {
+  margin: auto;
+  text-align: center;
+  font-style: italic;
+  color: rgba(235, 238, 245, 0.4);
+}
+
+/* --- Status bar --- */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid #2c3140;
+  background: #1a1e27;
+  font-size: 0.75rem;
+}
+
+.status-bar .backend-status {
+  margin: 0;
 }
 
 .backend-status.online {
@@ -18,6 +158,12 @@
 .backend-status.offline {
   color: #e5726f;
 }
+
+.status-bar .refresh-btn {
+  margin-left: auto;
+}
+
+/* --- App grid + cards (`AppGrid`, for later use) --- */
 
 .app-grid {
   display: grid;
@@ -67,6 +213,8 @@
   color: #e5726f;
 }
 
+/* --- Activity log (`ActivityLog`, for later use) --- */
+
 .log {
   margin-top: 1.5rem;
 }
@@ -82,7 +230,7 @@
   min-height: 3rem;
 }
 
-/* --- Staged-download progress --- */
+/* --- Staged-download progress (`DownloadSection`, for later use) --- */
 
 .downloads {
   display: flex;
