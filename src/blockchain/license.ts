@@ -208,4 +208,3 @@ export const ERC721_APP_REGISTRY_ABI = [
   "function typeIdOf(uint256 tokenId) view returns (uint256)",
   "function isTypeValid(uint256 typeId) view returns (bool)",
 ] as const;
-
